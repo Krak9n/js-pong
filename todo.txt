@@ -8,6 +8,9 @@
 - random dimension of every paddle (?)
 - pixel graphics
 
+current problems:
+- only one room can exist on the network. because of the fixed id code in room creation.
+
 The server side player should own the whole game state. 
 24.11.2026
 - improve server and client communication, more detailed logs 
@@ -20,3 +23,37 @@ The server side player should own the whole game state.
 - some text gets printed each new time
 - leave space for editors on each side, for now leave as is
 - add final screen
+
+- ai mode
+- name insertion
+- 3s timer after each run
+- improve networking
+- print the amount of fps
+ 
+- on bottom part of the center, add the a couple of songs to choose from and have a small volume meter:
+  + next/prev song
+  + volume changer
+  + mute
+  + name of the current song
+  + playlist to the right with an option to hide it
+- add fade effect between tracks
+
+- music:
+  + play immidieatly after the match start
+  + but show the menu only after the mode has been chosen
+
+timer conditions:
+- the goal was made
+- the game is about to start
+- the game is over: print the winner
+
+rules: 
+- each player can call the terminal every 25 seconds. it is the *e* for player 1 and number one on numpad for player 2.
+- pressing a key gives a window of 10 seconds to write something
+- to view all commands type 'help'
+
+- winner screen
+- both terminals are open
+- create an animation of timer in the terminal
+- create the help command
+- do the subcommands

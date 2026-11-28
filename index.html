@@ -5,11 +5,17 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>Retro Arcade</title>
 	<link rel="stylesheet" href="style.css">
-	<script src="index.js"></script>
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+	<script defer src="index.js"></script>
+	<script defer src="timers.js"></script>
+	<script defer src="terminal/ui.js"></script>
+	<script defer src="terminal/commands.js"></script>
 	<script defer src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
 	<script defer src="networking.js"></script>
+	<script defer src="music.js"></script>
   </head>
   <body>
+	<!-- I hate this game -->
 	<div class="center">
 	  <div class="container">
 		<!--ask only once. and only on reload ask again-->
@@ -17,11 +23,92 @@
 		<div class="option-group" role="radiogroup">
 		  <div class="either-option" role="radio" tabindex="0" aria-checked="false"></div>
 		  <div class="either-option" role="radio" tabindex="0" aria-checked="false"></div>
+		  <div class="either-option" role="radio" tabindex="0" aria-checked="false"></div>
+		</div>
+
+		<div class="rules">
+		  <h3 class="rules-title">Rules</h3>
+		  <ul>
+			<li>game finishes when either of players reaches 10.</li>
+			<li>each player has a terminal with limit of use of 25 seconds. player 1 could open it by pressing the <kbd>e</kbd>, and player 2 by pressing <kbd>1</kbd> on the numpad.</li>
+			<li>pressing either of the keys gives a timestamp of 10 seconds to write something to the terminal.</li>
+			<li>terminal can be closed by pressing <kbd>Escape</kbd>.</li>
+			<li>type <kbd>help</kbd> to view all possible commands.</li>
+			<li>be careful when using <kbd>sudo</kbd>.</li>
+		  </ul>
+ 		</div>
+	  </div>
+	</div>
+	
+	<div class="screen" id="screen">
+	  <div class="terminal" id="terminal-left">
+		<div class="term-title">TERMINAL 1</div>
+		<div class="term-output"></div>
+		<div class="term-line">
+		  <span class="term-prompt">&gt;</span>
+		  <input class="term-input" type="text" spellcheck="false" autocomplete="off">
+		</div>
+
+		<div class="term-flash">
+		  <div class="term-flash-num"></div>
+		  <div class="term-budget"><div class="term-budget-fill"></div></div>
+		  <div class="term-flash-label"></div>
+		</div>
+	  </div>
+	  
+	  <canvas id="board"></canvas>
+
+	  <div class="terminal" id="terminal-right">
+		<div class="term-title">TERMINAL 2</div>
+		<div class="term-output"></div>
+		<div class="term-line">
+		  <span class="term-prompt">&gt;</span>
+		  <input class="term-input" type="text" spellcheck="false" autocomplete="off">
+		</div>
+
+		<div class="term-flash">
+		  <div class="term-flash-num"></div>
+		  <div class="term-budget"><div class="term-budget-fill"></div></div>
+		  <div class="term-flash-label"></div>
 		</div>
 	  </div>
 	</div>
-	<div class="screen" id="screen">
-	  <canvas id="board"></canvas>
-	</div>
+	<!-- music player -->
+	<section class="main">
+	  <div class="box">
+		<div class="music">
+		  <div class="music-player">
+			<div class="header">
+			  <h2>Current song</h2>
+			</div>
+			<div class="song-name"></div>
+			<div class="control">
+			  <div class="song-timer">
+				<span class="current-time">00:00</span>
+				<span class="duration-time">00:00</span>
+			  </div>
+			  <div class="duration">
+				<input type="range" class="duration-slider" min="0" max="100" value="0">
+			  </div>
+			  <div class="buttons">
+				<button class="prev">
+				  <i class="fas fa-step-backward"></i>
+				</button>
+				<button class="play">
+				  <i class="fas fa-play"></i>
+				</button>
+				<button class="next">
+				  <i class="fas fa-step-forward"></i>
+				</button>
+			  </div>
+			  <div class="volume">
+				<i class="fas fa-volume-up" id="volume-icon"></i>
+				<input type="range" id="volume" min="0" max="100" value="90">
+			  </div>
+			</div>
+		  </div>
+		</div>
+	  </div>
+	</section>
   </body>
 </html>

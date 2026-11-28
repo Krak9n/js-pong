@@ -9,30 +9,53 @@ class PeerNetwork {
 	}
 
 	start() {
-		const candidate = new Peer(this.roomId); // claiming the host
+		if (this.peer) return;
+		const candidate = new Peer(this.roomId, { debug: 3}); // claiming the host
 		this.peer = candidate;
+		let host_connection_opened = false;
+
+		candidate.on("open", () => {
+			host_connection_opened = true;
+			this.isHost = true;
+			this.onStatus("Server has started. Waiting for another player.");
+		});
 
 		candidate.on("connection", (connection) => {
 			this.attach(connection);
 		});
 
-		candidate.on("open", () => {
-			this.isHost = true;
-			this.onStatus("Server has started. Waiting for another player");
-		});
-
 		candidate.on("error", (error) => {
-			if (error.type !== "unavailable-id") {
-				this.onStatus("Connection error: " + error.type);
+			console.log("[room candidate]", error.type, error.message);
+			console.error("Room-ID peer error:", error.type, error.message);
+			if (!host_connection_opened && (error.type == "unavailable-id" || error.type === "network")) {
+				candidate.destroy(); // in th case should connect to the owner
+				this.join();
 				return;
 			}
+			this.onStatus(`Room peer error: ${error.type}`);
+		});
+	}
 
-			candidate.destroy(); // in this case should connect to the owner
-			this.peer = new Peer();
+	join() {
+		const peer_joiner = new Peer(undefined, {debug: 3 });
+		this.peer = peer_joiner;
+		this.isHost = false;
 
-			this.peer.on("open", () => {
-				this.attach(this.peer.connect(this.roomId));
+		peer_joiner.on("open", (id) => {
+			console.log("Connected to signaling. ID is:", id);
+			const conn = peer_joiner.connect(this.roomId, {
+				serialization: "json",
 			});
+			this.attach(conn);
+		});
+		peer_joiner.on("disconnected", () => {
+			console.warn("Peer lost its signaling connection.");
+		});
+		peer_joiner.on("error", (err) => {
+			console.error("Peer error:", err.type, err.message);
+			this.onStatus(`Peer error: ${err.type}`);
+			peer.destroy();
+			this.peer = null;
 		});
 	}
 
@@ -46,6 +69,10 @@ class PeerNetwork {
 
 		connection.on("open", () => this.onStatus("Player connected"));
 		connection.on("data", (data) => this.onData(data));
+		connection.on("error", (err) => {
+			console.error("Connection error:", err);
+			this.onStatus("Connection failure.");
+		});
 		connection.on("close", () => {
 			this.connection = null;
 			this.onStatus("Player disconnected");
