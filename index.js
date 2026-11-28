@@ -276,7 +276,7 @@ function print_the_winner() {
 	context.textBaseLine = "middle";
 	context.fillStyle = "white";
 	context.font = "bold 60px TerminusBold";
-	context.fillText(player_names[winner - 1], board_w / 2, board_h / 2 - 30);
+	context.fillText(player_names[winner - 1] + " has won!", board_w / 2, board_h / 2 - 30);
 	
 	context.font = "30px Terminus";
 	context.fillStyle = "grey";
