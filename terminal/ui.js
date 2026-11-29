@@ -7,6 +7,12 @@ function terminal_el(player) {
 	return document.getElementById(player === 1 ? "terminal-left" : "terminal-right");
 }
 
+function what_is_the_terminal_side() {
+	players.forEach(p => {
+		terminal_el(p.id).dataset.side = p.side;
+	});
+}
+
 function update_budget_bar(player) {
 	const box = terminal_el(player);
 	const left = clamp(t_per_player[player], 0, TERMINAL_TIME_PER_PLAYER);

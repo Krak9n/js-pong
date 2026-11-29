@@ -8,6 +8,13 @@ const commands = {
 			});
 		}
 	},
+	speed: {
+		desc: "increase your paddle's speed",
+		run(p, args, power = 1) {
+			add_effect("speed", p, 6 * power);
+			print(p, "paddle speed boosted");
+		}
+	},
 	split: {
 		desc: "spawn fake balls for a few seconds",
 		run(p, args, power) {
@@ -19,17 +26,16 @@ const commands = {
 	swap: {
 		desc: "swap paddles",
 		run(p) {
-			const y = p1.y;
-			p1.y = p2.y;
-			p2.y = y;
-			[p1.score, p2.score] = [p2.score, p1.score];
-			[player_names[0], player_names[1]] = [player_names[1], player_names[0]];
-			swapped = !swapped;
+			const [a, b] = players;
+			[a.side, b.side] = [b.side, a.side];
+			[a.x, b.x] = [b.x, a.x];
+			what_is_the_terminal_side();
+			console.log(players.map(p => p.id + ":" + p.side));
 			print(p, "paddles swapped");
 		}
 	},
 	sudo: {
-		desc: "doubles power of a command. syntax: sudo 'command'",
+		desc: "doubles power of a command. \n\tsyntax: sudo 'command'",
 		run(p, args) {
 			if (!args.length) return print(p, "sudo: what?");
 			if (!commands[args[0]]) return print(p, args[0] + ": command not found");
@@ -48,6 +54,7 @@ const effects = [];
 const decoys = [];
 
 function print(player, text) {
+	console.log(player);
 	const out = terminal_el(player).querySelector(".term-output");
 	const line = document.createElement("div");
 	line.textContent = text;

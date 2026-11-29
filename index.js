@@ -4,9 +4,6 @@ let lastTime = null, online_network_instance = null;
 const SCORE_TO_WIN = 10;
 let winner = null;
 
-let swapped = false;
-const player_names = ["PLAYER 1", "PLAYER 2"];
-
 // fonts
 const terminus = new FontFace("Terminus", "url(assets/fonts/terminus/Terminus.ttf)");
 const terminus_italic = new FontFace("TerminusItalic", "url(assets/fonts/terminus/Terminus-Italic.ttf)");
@@ -40,30 +37,34 @@ let board_w = 900, board_h = 700;
 let player_w = 10, player_h = 50;
 var audio = new Audio('assets/beep.mp3');
 
-let p1 = {
-	x : 0,
-	y : (board_h - player_h) / 2,
-	width : player_w,
-	height : player_h,
-	velocity : 0,
-	score : 0
-}
-let p2 = {
-	x : board_w - 10,
-	y : (board_h - player_h) / 2,
-	width : player_w,
-	height : player_h,
-	velocity : 0,
-	score : 0
-}
+let players = [
+	{
+		id: 1, name: "PLAYER 1", score: 0,
+		up: ["w", "W"], down: ["s", "S"],
+		side: "left",
+		x: 0, y: (board_h - player_h) / 2,
+		width: player_w, height: player_h,
+		velocity: 0, score: 0,
+	},
+	{
+		id: 2, name: "PLAYER 2", score: 0,
+		up: ["ArrowUp"], down: ["ArrowDown"],
+		side: "right",
+		x: board_w - 10, y: (board_h - player_h) / 2,
+		width: player_w, height: player_h,
+		velocity: 0, score: 0,
+	}
+];
+const on_side = (side) => players.find(p => p.side === side);
+
 let ball_w = 10, ball_h = 10;
 let ball = {
-	x : board_w / 2,
-	y : board_h / 2,
-	width : ball_w,
-	height : ball_h,
-	velocity_x : 360,
-	velocity_y : (Math.random() * 240 - 120)
+	x: board_w / 2,
+	y: board_h / 2,
+	width: ball_w,
+	height: ball_h,
+	velocity_x: 360,
+	velocity_y: (Math.random() * 240 - 120)
 }
 
 // initial
@@ -204,20 +205,21 @@ function update_ball(ball, dt) {
 }
 
 function draw_context() {
-	draw_round_rect(context, p1, 0, "white");
-	draw_round_rect(context, p2, 0, "white");
-	draw_ball(ball, context, "white");
 	// redraw scores and center line
-	context.font = "45px Terminus";
-	context.fillStyle = "grey";
-	context.fillText(p1.score, board_w / 5, board.height / 4);
-	context.fillText(p2.score, board_w * 4/5 - 45, board.height / 4);
+	for (const p of players) {
+		draw_round_rect(context, p, 0, "white");
+		const x = p.side === "left" ? board_w / 5 : board_w * 4/5 - 45;
+		const name_x = p.side === "left" ? board_w / 5 - 20 : board_w * 4/5 - 65;
 
-	context.font = "20px Terminus";
-	context.fillStyle = "#43f3d0";
-	context.fillText(player_names[0], board_w / 5 - 20, board.height / 4 + 28);
-	context.fillStyle = "#ff4f8b";
-	context.fillText(player_names[1], board_w * 4/5 - 65, board.height / 4 + 28);
+		context.font = "45px Terminus";
+		context.fillStyle = "grey";
+		context.fillText(p.score, x, board.height / 4);
+
+		context.font = "20px Terminus";
+		context.fillStyle = p.id === 1 ? "#43f3d0" : "#ff4f8b";
+		context.fillText(p.name, name_x, board.height / 4 + 28);
+	}
+	draw_ball(ball, context, "white");
 	
 	for (let i = 0; i < board.height; i += 25) {
 		context.fillStyle = "grey";
@@ -228,9 +230,10 @@ function draw_context() {
 }
 
 function update_the_state(dt) {
-	move_player(p1, p2, dt);
+	move_player(dt);
 	// fix this velocity logic
 	update_ball(ball, dt);
+	const left = on_side("left"), right = on_side("right");
 
 	if (ball.y < 0) { 
 		ball.y = 0;
@@ -241,26 +244,27 @@ function update_the_state(dt) {
 	}
 
 	// collisions
-	if (ball.velocity_x < 0 && detect_collision(ball, p1)) {
-		ball.x = p1.x + p1.width;
+	if (ball.velocity_x < 0 && detect_collision(ball, left)) {
+		ball.x = left.x + left.width;
 		randomize_ball_velocity(ball, 1);
 		audio.play().catch(() => {});
-	} else if (ball.velocity_x > 0 && detect_collision(ball, p2)) {
-		ball.x = p2.x - ball.width;
+	} else if (ball.velocity_x > 0 && detect_collision(ball, right)) {
+		ball.x = right.x - ball.width;
 		randomize_ball_velocity(ball, -1);
 		audio.play().catch(() => {});
 	} 
-	score_conditions(ball, p1, p2);
+	score_conditions(ball, left, right);
 
 }
 
 function score_conditions(ball, p1, p2) {
 	let player1_score = p1.score, player2_score = p2.score;
+
 	if (ball.x < 0) ++p2.score; 
 	else if (ball.x + ball.width > board_w) ++p1.score;
 	// game over. update later. add some winning screen idk
 	if (p1.score >= SCORE_TO_WIN || p2.score >= SCORE_TO_WIN) {
-		winner = p1.score > p2.score ? 1 : 2; 
+		winner = (p1.score > p2.score ? p1 : p2).id; 
 	} // seems reasonable
 	else if (player1_score < p1.score || player2_score < p2.score) {
 		start_basic_countdown(); reset();
@@ -268,15 +272,17 @@ function score_conditions(ball, p1, p2) {
 }
 
 function print_the_winner() {
+	const champ = players.find(p => p.score >= SCORE_TO_WIN);
+	if (champ) winner = champ.id
 	context.fillStyle = "rgba(0, 0, 0, 0.65)";
 	context.fillRect(0, 0, board_w, board_h);
 
 	context.save();
 	context.textAlign = "center";
-	context.textBaseLine = "middle";
+	context.textBaseline = "middle";
 	context.fillStyle = "white";
 	context.font = "bold 60px TerminusBold";
-	context.fillText(player_names[winner - 1] + " has won!", board_w / 2, board_h / 2 - 30);
+	context.fillText(players[winner - 1].name + " has won!", board_w / 2, board_h / 2 - 30);
 	
 	context.font = "30px Terminus";
 	context.fillStyle = "grey";
@@ -292,35 +298,26 @@ function reset() {
 		width : ball_w,
 		height : ball_h,
 	}
-	p1 = {
-		x : 0,
-		y : (board_h - player_h) / 2,
-		width : player_w,
-		height : player_h,
-		velocity : 0,
-		score : p1.score
-	}
-	p2 = {
-		x : board_w - 10,
-		y : board_h / 2,
-		width : player_w,
-		height : player_h,
-		velocity : 0,
-		score : p2.score
+	for (const p of players) { // even after goal we continue to have the same logic
+		p.y = (board_h - player_h) / 2;
+		p.velocity = 0;
 	}
 	decoys.length = 0;
 	randomize_ball_velocity(ball);
 }
 
 function restart_from_zero() {
-	p1.score = 0; p2.score = 0;
+	for (const p of players) {
+		p.score = 0;
+		console.log(p.score, p.id);
+		p.side = p.id === 1 ? "left" : "right";
+		p.x = p.side === "left" ? 0 : board_w - p.width;
+		
+	}
 	winner = null;
-	t_per_player[1] = t_per_player[2] = 0;
 	draw_cooldown(1); draw_cooldown(2);
-	swapped = false;
-	player_names[0] = "PLAYER 1";
-	player_names[1] = "PLAYER 2";
 	clear_effects();
+	what_is_the_terminal_side();
 	reset(); start_basic_countdown();
 }
 
@@ -339,18 +336,14 @@ function randomize_ball_velocity(ball, direction = Math.random() < 0.5 ? -1 : 1)
 	ball.velocity_y = speed * Math.sin(angle);
 }
 
-function move_player(p1, p2, dt) {
-	const w_s = (keys.w || keys.W ? -1 : 0) + (keys.s || keys.S ? 1 : 0);
-	const arrows = (keys.ArrowUp ? -1 : 0) + (keys.ArrowDown ? 1 : 0);
-
-	const p1_direction = swapped ? arrows : w_s;
-	const p2_direction = swapped ? w_s : arrows;
-
-	p1.velocity = p1_direction * PADDLE_SPEED;
-	p2.velocity = p2_direction * PADDLE_SPEED;
-
-	p1.y = clamp(p1.y + p1.velocity * dt, 0, board.height - p1.height);
-	p2.y = clamp(p2.y + p2.velocity * dt, 0, board.height - p2.height);
+function move_player(dt) {
+	for (const p of players) {
+		const boost = has("speed", p.id) ? 2 : 1; // later should be changed
+		const dir = (p.down.some(k => keys[k]) ? 1 : 0) - (p.up.some(k => keys[k]) ? 1 : 0);
+		const flip = has("invert", p.id) ? -1 : 1;
+		p.velocity = dir * flip * PADDLE_SPEED * boost;
+		p.y = clamp(p.y + p.velocity * dt, 0, board_h - p.height);
+	}
 }
 
 function frame_update(current_time) {
@@ -362,6 +355,7 @@ function frame_update(current_time) {
 	tick_cooldowns(dt);
 
 	if (terminal_triggered !== null) {
+		countdown = null;
 		terminal_triggered.left -= dt;
 		draw_context();
 		if (terminal_triggered.left <= 0) close_terminal();
