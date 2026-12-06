@@ -10,23 +10,27 @@ const prev = document.querySelector(".prev"),
 let tracks = [
 	{
 		name: "8 BIT Dungeon",
-		path: "./playlist/8_bit_dungeon.mp3",
+		path: "public/playlist/8_bit_dungeon.mp3",
 	},
 	{
 		name: "One.. Two... Exterminate!",
-		path: "./playlist/One_Two_Exterminate.mp3",
+		path: "public/playlist/One_Two_Exterminate.mp3",
 	},
 	{
 		name: "The Return of 8 bit",
-		path: "./playlist/the_return_of_8_bit.mp3",
+		path: "public/playlist/the_return_of_8_bit.mp3",
 	},
 	{
 		name: "Lalala",
-		path: "./playlist/lalala.mp3",
+		path: "public/playlist/lalala.mp3",
 	},
 	{
 		name: "DOOM Eternal OST - The Only Thing They Fear Is You",
-		path: "./playlist/DOOM_Eternal_OST-The_Only_Thing_They_Fear_Is_You.mp3",
+		path: "public/playlist/DOOM_Eternal_OST-The_Only_Thing_They_Fear_Is_You.mp3",
+	},
+	{
+		name: "DOOM Eternal - Main Menu Theme",
+		path: "public/playlist/Doom_Eternal-Main_Menu.mp3",
 	}
 ]
 

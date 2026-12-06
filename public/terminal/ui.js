@@ -92,12 +92,28 @@ function tick_cooldowns(dt) {
 	});
 }
 
-function draw_cooldown(player) {
-	const box  = terminal_el(player);
-	const left = t_per_player[player];
+const cd_ui = {};
+[1, 2].forEach(p => {
+	const box = terminal_el(p);
+	cd_ui[p] = {
+		box,
+		num: box.querySelector(".term-flash-num"),
+		fill: box.querySelector(".term-budget-fill"),
+		sec: -1, ratio: -1, cooling: null, low: null,
+	};
+});
 
-	box.classList.toggle("cooling", left > 0); 
-	box.classList.toggle("low", left > 0 && left <= 5);
-	box.querySelector(".term-budget-fill").style.width = (left / TERMINAL_TIME_PER_PLAYER) * 100 + "%";
-	box.querySelector(".term-flash-num").textContent = Math.ceil(left) + "s";
+// some fixes to fps hanging
+function draw_cooldown(player) {
+	const ui = cd_ui[player];
+	const left = t_per_player[player];
+	const cooling = left > 0;
+	const low = cooling && left <= 5;
+	const sec = Math.ceil(left);
+	const ratio = Math.round((left / TERMINAL_TIME_PER_PLAYER) * 100) / 100;
+
+	if (cooling !== ui.cooling) { ui.box.classList.toggle("cooling", cooling); ui.cooling = cooling; }
+	if (low !== ui.low)         { ui.box.classList.toggle("low", low);         ui.low = low; }
+	if (sec !== ui.sec)         { ui.num.textContent = sec + "s";              ui.sec = sec; }
+	if (ratio !== ui.ratio)     { ui.fill.style.transform = "scaleX(" + ratio + ")"; ui.ratio = ratio; }
 }

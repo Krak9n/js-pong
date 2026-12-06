@@ -1,16 +1,21 @@
 const keys = {};
 const PADDLE_SPEED = 360; 
-let lastTime = null, online_network_instance = null;
+const MAX_FRAME_DT = 0.05;
+const MAX_SUBSTEP = 1 / 240;
+let prev_time = null;
 const SCORE_TO_WIN = 10;
 let winner = null;
+let fps_count = 0, fps_start = 0, fps_text = "";
+let static_layer = null;
 
 // fonts
-const terminus = new FontFace("Terminus", "url(assets/fonts/terminus/Terminus.ttf)");
-const terminus_italic = new FontFace("TerminusItalic", "url(assets/fonts/terminus/Terminus-Italic.ttf)");
-const terminus_bold = new FontFace("TerminusBold", "url(assets/fonts/terminus/Terminus-Bold.ttf)");
+const terminus = new FontFace("Terminus", "url(public/assets/fonts/terminus/Terminus.ttf)");
+const terminus_italic = new FontFace("TerminusItalic",
+									 "url(public/assets/fonts/terminus/Terminus-Italic.ttf)");
+const terminus_bold = new FontFace("TerminusBold", "url(public/assets/fonts/terminus/Terminus-Bold.ttf)");
 const terminus_bold_italic = new FontFace(
 	"TerminusBoldItalic",
-	"url(assets/fonts/terminus/Terminus-Bold-Italic.ttf)"
+	"url(public/assets/fonts/terminus/Terminus-Bold-Italic.ttf)"
 );
 async function load_fonts() {
 	const t_loaded = await terminus.load();
@@ -30,12 +35,18 @@ const clamp = (value, min, max) => {
 const game_mode = [
 	"locally",
 	"ai-mode",
-	"online"
 ];
 let board, context, finish = false, paused = false;
 let board_w = 900, board_h = 700;
 let player_w = 10, player_h = 50;
-var audio = new Audio('assets/beep.mp3');
+
+const ac = new (window.AudioContext || window.webkitAudioContext)();
+let beep_buffer = null;
+
+fetch("public/assets/03_Combat_Weapons/bow_release.wav")
+	.then(r => r.arrayBuffer())
+	.then(b => ac.decodeAudioData(b))
+	.then(buf => { beep_buffer = buf; });
 
 let players = [
 	{
@@ -76,9 +87,9 @@ function initial_render() {
 	board = document.getElementById("board");
 	board.height = board_h;
 	board.width = board_w;
-	context = board.getContext("2d");
+	context = board.getContext("2d", { alpha: false });
+	build_static_layer();
 	//reset_music_track_and_start_again();
-	console.log(index_track);
 	randomize_ball_velocity(ball);
 	start_basic_countdown(); // add text here later
 
@@ -87,18 +98,19 @@ function initial_render() {
 		.finally(() => requestAnimationFrame(frame_update));
 }
 
-function play_online() {
-	if (online_network_instance) return;
-	online_network_instance = new PeerNetwork(
-		"carlo-alberto-lobby", 
-		(data) => {
-			console.log("Received from other player", data);
-		},
-		(status) => {
-			console.log(status);
-		}
-	)
-	online_network_instance.start("other");
+function build_static_layer() {
+	static_layer = document.createElement("canvas");
+	static_layer.width = board_w;
+	static_layer.height = board_h;
+	const c = static_layer.getContext("2d");
+	c.fillStyle = "#05070b";
+	c.fillRect(0, 0, board_w, board_h);
+	c.fillStyle = "grey";
+	for (let i = 0; i < board_h; i += 25) c.fillRect(board_w / 2 + 5, i, 5, 15);
+}
+
+function clear_board() {
+	context.drawImage(static_layer, 0, 0);  
 }
 
 // keys listen
@@ -132,7 +144,6 @@ document.querySelectorAll(".term-input").forEach(input => {
 document.addEventListener('DOMContentLoaded', function() {
 	initial_music_call();
 	const options = document.querySelectorAll('.either-option');
-	load_selection();
 	options.forEach(option => {
 		option.addEventListener('click', handle_selection);
 		option.addEventListener('keydown', function(event) {
@@ -144,11 +155,12 @@ document.addEventListener('DOMContentLoaded', function() {
 	});
 });
 
-function load_selection() {
-	const options = document.querySelectorAll('.either-option');
-	options[0].textContent = game_mode[0];
-	options[1].textContent = game_mode[1];
-	options[2].textContent = game_mode[2];
+function play_beep() {
+	if (!beep_buffer) return;
+	const src = ac.createBufferSource();
+	src.buffer = beep_buffer;
+	src.connect(ac.destination);
+	src.start();
 }
 
 function handle_selection(event) {
@@ -161,15 +173,14 @@ function handle_selection(event) {
 
 	selected.setAttribute('aria-checked', 'true');
 	selected.classList.add('selected');
-	console.log(selected.textContent.trim());
+	const mode = selected.dataset.mode;
 
 	document.querySelector(".center").style.display = "none";
 	const gm = document.getElementById("screen");
 	gm.style.display = "flex";
 
-	if (selected.textContent.trim() === game_mode[0]) play_locally();
-	else if (selected.textContent.trim() === game_mode[2]) play_online();
-	else if (selected.textContent.trim() === game_mode[1]) play_locally_alone();
+	if (mode === game_mode[0]) play_locally();
+	else if (mode === game_mode[1]) play_locally_alone();
 }
 
 // for now just does the same thing as the normal one
@@ -182,21 +193,22 @@ function out_of_bounds(y) {
 }
 
 function draw_round_rect(ctx, player, round_corner, color ) {
+	const x = Math.round(player.x), y = Math.round(player.y);
 	ctx.fillStyle = color;
-	ctx.fillRect(player.x, player.y, player.width, player.height);
+	ctx.fillRect(x, y, player.width, player.height);
 
 	ctx.fillStyle = "#087f75";
-	ctx.fillRect(player.x, player.y, 2, player.height);
-	ctx.fillRect(player.x + player.width - 2, player.y, 2, player.height);
+	ctx.fillRect(x, y, 2, player.height);
+	ctx.fillRect(x + player.width - 2, y, 2, player.height);
 	
 	ctx.fillStyle = "#c8fff5";
-	ctx.fillRect(player.x + 3, player.y + 5, Math.max(1, player.width - 6), 5);
-	ctx.fillRect(player.x + 3, player.y + player.height - 10, Math.max(1, player.width - 6), 5);
+	ctx.fillRect(x + 3, y + 5, Math.max(1, player.width - 6), 5);
+	ctx.fillRect(x + 3, y + player.height - 10, Math.max(1, player.width - 6), 5);
 }
 
 function draw_ball(ball, ctx, color) {
 	ctx.fillStyle = color;
-	ctx.fillRect(ball.x, ball.y, ball.width, ball.height);
+	ctx.fillRect(Math.round(ball.x), Math.round(ball.y), ball.width, ball.height);
 }
 
 function update_ball(ball, dt) {
@@ -209,7 +221,7 @@ function draw_context() {
 	for (const p of players) {
 		draw_round_rect(context, p, 0, "white");
 		const x = p.side === "left" ? board_w / 5 : board_w * 4/5 - 45;
-		const name_x = p.side === "left" ? board_w / 5 - 20 : board_w * 4/5 - 65;
+		const name_x = p.side === "left" ? board_w / 5 - 40 : board_w * 4/5 - 80; // gotta fix later
 
 		context.font = "45px Terminus";
 		context.fillStyle = "grey";
@@ -217,14 +229,11 @@ function draw_context() {
 
 		context.font = "20px Terminus";
 		context.fillStyle = p.id === 1 ? "#43f3d0" : "#ff4f8b";
-		context.fillText(p.name, name_x, board.height / 4 + 28);
+		context.fillText(player_label(p), name_x, board.height / 4 + 28);
 	}
+	draw_rally(); draw_trail();
 	draw_ball(ball, context, "white");
-	
-	for (let i = 0; i < board.height; i += 25) {
-		context.fillStyle = "grey";
-		context.fillRect(board.width / 2 + 5, i, 5, 15);
-	}
+
 	draw_decoys();
 	draw_effects_hud();
 }
@@ -247,11 +256,13 @@ function update_the_state(dt) {
 	if (ball.velocity_x < 0 && detect_collision(ball, left)) {
 		ball.x = left.x + left.width;
 		randomize_ball_velocity(ball, 1);
-		audio.play().catch(() => {});
+		set_rally(rally + 1);
+		play_beep();
 	} else if (ball.velocity_x > 0 && detect_collision(ball, right)) {
 		ball.x = right.x - ball.width;
 		randomize_ball_velocity(ball, -1);
-		audio.play().catch(() => {});
+		set_rally(rally + 1);
+		play_beep();
 	} 
 	score_conditions(ball, left, right);
 
@@ -269,6 +280,8 @@ function score_conditions(ball, p1, p2) {
 	else if (player1_score < p1.score || player2_score < p2.score) {
 		start_basic_countdown(); reset();
 	}
+
+	if (ball.x < 0 || ball.x + ball.width > board_w) set_rally(0);
 }
 
 function print_the_winner() {
@@ -282,11 +295,11 @@ function print_the_winner() {
 	context.textBaseline = "middle";
 	context.fillStyle = "white";
 	context.font = "bold 60px TerminusBold";
-	context.fillText(players[winner - 1].name + " has won!", board_w / 2, board_h / 2 - 30);
+	context.fillText(t("winner", { name: player_label(players[winner - 1])}), board_w / 2, board_h / 2 - 30);
 	
 	context.font = "30px Terminus";
 	context.fillStyle = "grey";
-	context.fillText("Press Enter to play again", board_w / 2, board_h / 2 + 40);
+	context.fillText(t("play_again"), board_w / 2, board_h / 2 + 40);
 	context.restore();
 }
 
@@ -309,7 +322,6 @@ function reset() {
 function restart_from_zero() {
 	for (const p of players) {
 		p.score = 0;
-		console.log(p.score, p.id);
 		p.side = p.id === 1 ? "left" : "right";
 		p.x = p.side === "left" ? 0 : board_w - p.width;
 		
@@ -329,7 +341,7 @@ function detect_collision(a, b) {
 }
 // some slop
 function randomize_ball_velocity(ball, direction = Math.random() < 0.5 ? -1 : 1) {
-	const speed = 300 + Math.random() * 250; // 300–550 px/s
+	const speed = effect_value("ball", 300 + Math.random() * 250, ball); // 300–550 px/s
 	const angle = (Math.random() * 2 - 1) * 0.9; // varied angle, about +-52°
 
 	ball.velocity_x = direction * speed * Math.cos(angle);
@@ -338,49 +350,64 @@ function randomize_ball_velocity(ball, direction = Math.random() < 0.5 ? -1 : 1)
 
 function move_player(dt) {
 	for (const p of players) {
-		const boost = has("speed", p.id) ? 2 : 1; // later should be changed
+		const boost = effect_value("speed", PADDLE_SPEED, p.id); // later should be changed
 		const dir = (p.down.some(k => keys[k]) ? 1 : 0) - (p.up.some(k => keys[k]) ? 1 : 0);
 		const flip = has("invert", p.id) ? -1 : 1;
-		p.velocity = dir * flip * PADDLE_SPEED * boost;
+		p.velocity = dir * flip * boost;
 		p.y = clamp(p.y + p.velocity * dt, 0, board_h - p.height);
 	}
 }
 
-function frame_update(current_time) {
-	// recalculate for each new frame // dont touch it
-	const dt = lastTime === null ? 0 : Math.min((current_time - lastTime) / 1000, 0.03);
-	lastTime = current_time;
+function draw_fps(now) {
+	fps_count++;
+	if (now - fps_start >= 500) {
+		fps_text = Math.round(fps_count * 1000 / (now - fps_start)) + " fps";
+		fps_count = 0;
+		fps_start = now;
+	}
+	context.fillStyle = "grey";
+	context.font = "16px Terminus";
+	context.fillText(fps_text, 10, board_h - 10);
+}
 
-	context.clearRect(0, 0, board.width + 20, board.height);
+function frame_update(now) {
+	requestAnimationFrame(frame_update);
+	// recalculate for each new frame // dont touch it
+	const dt = prev_time === null ? 0 : Math.min((now - prev_time) / 1000, MAX_FRAME_DT);
+	prev_time = now;
+
 	tick_cooldowns(dt);
 
 	if (terminal_triggered !== null) {
 		countdown = null;
 		terminal_triggered.left -= dt;
-		draw_context();
 		if (terminal_triggered.left <= 0) close_terminal();
-		else start_terminal_overlay();
-		console.log("reached");
 	}
 	else if (winner !== null) {
-		draw_context();
-		print_the_winner();
-	}
+	}// to not fall into normal draw call
 	else if (countdown !== null) { // armagedon begins
 		countdown -= dt; 
-		draw_context();
-		if (countdown <= 0) {
-			countdown = null;
-			lastTime = null;
-		}
-		else draw_countdown();
+		if (countdown <= 0) countdown = null;
 	}
 	else {
 		tick_effects(dt);
-		update_the_state(dt);
+		const steps = Math.max(1, Math.ceil(dt / MAX_SUBSTEP));
+		const h = dt / steps;
+		for (let i = 0; i < steps; ++i) {
+			update_the_state(h);
+			update_trail(h);
+			if (countdown !== null || winner !== null) break;
+		}
 		update_decoys(dt);
-		draw_context();
 	}
-	
-	requestAnimationFrame(frame_update);
+	draw_frame(now);
+}
+
+function draw_frame(now) {
+	clear_board();
+	draw_context();
+	if (terminal_triggered !== null)  start_terminal_overlay();
+	else if (winner !== null)         print_the_winner();
+	else if (countdown !== null)      draw_countdown();
+	draw_fps(now);
 }

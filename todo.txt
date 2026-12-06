@@ -57,3 +57,9 @@ rules:
 - create an animation of timer in the terminal
 - create the help command
 - do the subcommands
+
+- finish the translation transition
+- add an ai mode
+- add some cool visuals
+- add a new form for commands: command = value
+- some new 2 - 3 commands

@@ -1,30 +1,47 @@
 const commands = {
 	help: {
-		desc: "list all commands",
 		run(p) {
 			const name = Object.keys(commands);
 			name.forEach(n => {
-				print(p, n.padEnd(8) + commands[n].desc);
+				print(p, n.padEnd(8) + t("cmd_" + n));
 			});
 		}
 	},
 	speed: {
-		desc: "increase your paddle's speed",
 		run(p, args, power = 1) {
-			add_effect("speed", p, 6 * power);
-			print(p, "paddle speed boosted");
+			const value = parse_args(args);
+			if (!value) { // just use a hashmap for lang values idk
+				print(p, t("usage_speed"));
+				return;
+			}
+			const speed = clamp(value, 100, 1600);
+			add_effect("speed", p, 6 * power, speed);
+			print(p, t("speed_set", { n: Math.round(speed) })); // should be changed to italian? 
 		}
 	},
 	split: {
-		desc: "spawn fake balls for a few seconds",
-		run(p, args, power) {
-			spawn_decoys(2 * power);
+		run(p, args, power = 1) {
+			const amount_of_decoys = parse_args(args);
+			spawn_decoys(amount_of_decoys * power);
 			add_effect("split", 0, 6 * power);
-			print(p, "balls multiplied.");
+			print(p, t("split_set", { n: amount_of_decoys }));
 		}
 	},
+	ball: {
+		run(p, args, power = 1) {
+			const value = parse_args(args);
+			if (!value) {
+				print(p, t("usage_ball"));
+				return;
+			}
+			
+			const speed = clamp(value, 100, 1600);
+			set_ball_speed(speed);
+			add_effect("ball", 0, 6 * power, speed);
+			print(p, t("ball_set", { n: Math.round(speed)}));
+		}
+	}, 
 	swap: {
-		desc: "swap paddles",
 		run(p) {
 			const [a, b] = players;
 			[a.side, b.side] = [b.side, a.side];
@@ -35,13 +52,12 @@ const commands = {
 		}
 	},
 	sudo: {
-		desc: "doubles power of a command. \n\tsyntax: sudo 'command'",
 		run(p, args) {
-			if (!args.length) return print(p, "sudo: what?");
-			if (!commands[args[0]]) return print(p, args[0] + ": command not found");
+			if (!args.length) return print(p, t("sudo_what"));
+			if (!commands[args[0]]) return print(p, t("sudo_not_found", { n: args[0] }));
 
 			if (Math.random() < 0.3) {
-				print(p, "permission denied. this incident will be handled accordingly!");
+				print(p, t("sudo_permission_denied"));
 				if (terminal_triggered) terminal_triggered.left = Math.max(0, terminal_triggered.left - 5);
 				return;
 			}
@@ -53,6 +69,12 @@ const commands = {
 const effects = [];
 const decoys = [];
 
+function parse_args(args) {
+	const raw = args.find(a => a != "=");
+	const value = parseFloat(raw);
+	return Number.isNaN(value) ? null : value;
+}
+
 function print(player, text) {
 	console.log(player);
 	const out = terminal_el(player).querySelector(".term-output");
@@ -63,10 +85,26 @@ function print(player, text) {
 	out.scrollTop = out.scrollHeight;
 }
 
-function add_effect(type, target, seconds) {
+function add_effect(type, target, seconds, value) {
 	const existing = effects.find(e => e.type === type && e.target === target);
-	if (existing) existing.left = Math.max(existing.left, seconds); 
-	else effects.push({ type, target, left: seconds });
+	if (existing) {
+		existing.left = Math.max(existing.left, seconds);
+		if (value !== undefined) existing.value = value;
+	}
+	else effects.push({ type, target, left: seconds, value });
+}
+
+function effect_value(type, fallback, target) {
+	const e = effects.find(e => e.type === type && (target === undefined || e.target === target));
+	return e && e.value !== undefined ? e.value : fallback;
+}
+
+function set_ball_speed(speed) {
+	// mda
+	const current = Math.hypot(ball.velocity_x, ball.velocity_y) || 1;
+	const k = speed / current;
+	ball.velocity_x *= k;
+	ball.velocity_y *= k;
 }
 
 function spawn_decoys(n) {
@@ -100,7 +138,7 @@ function clear_effects() {
 
 function draw_decoys() {
 	// or grey not sure
-	for (const d of decoys) draw_ball(d, context, "grey");
+	for (const d of decoys) draw_ball(d, context, "white");
 }
 function draw_effects_hud() {
 	context.save();
@@ -128,7 +166,7 @@ function update_decoys(dt) {
 }
 
 function run_command(player, line, power = 1) {
-	const [raw, ...args] = line.trim().toLowerCase().split(/\s+/);
+	const [raw, ...args] = line.trim().toLowerCase().replace(/=/g, " ").split(/\s+/);
 	if (!raw) return;
 	// maybe have some args idk
 
