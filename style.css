@@ -8,7 +8,7 @@
 	--pixel-shadow: 6px 6px 0 #020409;
 
 	--term-min: 170px;   
-	--lang-w: 7rem;   
+	--lang-w: 15rem;
 
 	--arena-h: min(700px, calc((100vw - 2 * var(--term-min) - 3.5rem) * 7 / 9));
 }
@@ -461,12 +461,25 @@ input[type="range"]:focus-visible {
 	outline: 2px dashed var(--pink);
 	outline-offset: 4px;
 }
-
-.lang-wrap {
-	position: relative;
+.corner {
 	grid-column: 3;
 	justify-self: end;
 	align-self: end;
+	display: flex;
+	align-items: flex-end;
+	gap: 0.6rem;
+}
+
+.credit {
+	padding-bottom: 0.1rem;
+	font-size: 0.875rem; 
+	line-height: 1;
+	letter-spacing: 0.05rem;
+	color: var(--muted);
+	white-space: nowrap;
+}
+.lang-wrap {
+	position: relative;
 }
 
 .lang-btn {
@@ -517,7 +530,7 @@ input[type="range"]:focus-visible {
 .lang-arrow {
 	position: absolute;
 	right: calc(100% + 6px);
-	bottom: 6px;
+	bottom: 14px;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;

@@ -15,6 +15,7 @@ const commands = {
 				return;
 			}
 			const speed = clamp(value, 100, 1600);
+			console.log("speed:", speed);
 			add_effect("speed", p, 6 * power, speed);
 			print(p, t("speed_set", { n: Math.round(speed) })); // should be changed to italian? 
 		}
@@ -41,6 +42,30 @@ const commands = {
 			print(p, t("ball_set", { n: Math.round(speed)}));
 		}
 	}, 
+	enemy_speed: {
+		run (p, args, power = 1) {
+			value = parse_args(args);
+			if (!value) {
+				print(p, t("usage_enemy_speed"));
+				return;
+			}
+			target = p === 1 ? 2 : 1; 
+			console.log(p, target);
+			add_effect("enemy_speed", target, 6 * power, value);
+			print(p, t("enemy_speed_set", { n: Math.round(value) }));
+		}
+	},
+	reverse_ball: {
+		run(p, args) {
+			//console.log(args);
+			if (parse_args(args)) {
+				ball.velocity_x *= -1;
+				ball.velocity_y *= -1;
+			}
+			else print(p, t("nothing"));
+			print(p, t("reverse_done"));
+		}
+	},
 	swap: {
 		run(p) {
 			const [a, b] = players;
@@ -48,7 +73,7 @@ const commands = {
 			[a.x, b.x] = [b.x, a.x];
 			what_is_the_terminal_side();
 			console.log(players.map(p => p.id + ":" + p.side));
-			print(p, "paddles swapped");
+			print(p, t("swap_done"));
 		}
 	},
 	sudo: {
@@ -71,6 +96,7 @@ const decoys = [];
 
 function parse_args(args) {
 	const raw = args.find(a => a != "=");
+	if (raw === ("true" || "false")) return raw;
 	const value = parseFloat(raw);
 	return Number.isNaN(value) ? null : value;
 }

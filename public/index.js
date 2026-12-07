@@ -350,10 +350,15 @@ function randomize_ball_velocity(ball, direction = Math.random() < 0.5 ? -1 : 1)
 
 function move_player(dt) {
 	for (const p of players) {
-		const boost = effect_value("speed", PADDLE_SPEED, p.id); // later should be changed
+		let speed = effect_value("speed", PADDLE_SPEED, p.id);
+		if (speed) {}
+		else if (effect_value("enemy_speed", PADDLE_SPEED, p.id)) { // later should be changed
+			console.log("enemy entered");
+			speed = effect_value("enemy_speed", PADDLE_SPEED, p.id);
+		}
 		const dir = (p.down.some(k => keys[k]) ? 1 : 0) - (p.up.some(k => keys[k]) ? 1 : 0);
 		const flip = has("invert", p.id) ? -1 : 1;
-		p.velocity = dir * flip * boost;
+		p.velocity = dir * flip * speed;
 		p.y = clamp(p.y + p.velocity * dt, 0, board_h - p.height);
 	}
 }

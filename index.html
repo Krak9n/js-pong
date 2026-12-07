@@ -8,6 +8,7 @@
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 	<script defer src="public/traduzioni.js"></script>
 	<script defer src="public/index.js"></script>
+	<script defer src="public/ai.js"></script>
 	<script defer src="public/timers.js"></script>
 	<script defer src="public/rally.js"></script>
 	<script defer src="public/terminal/ui.js"></script>
@@ -102,18 +103,26 @@
 		</div>
 	  </div>
 
-	  <div class="lang-wrap" id="lang-wrap">
-		<div class="lang-arrow" aria-hidden="true">
-		  <span class="lang-hint" data-i18n="lang_hint"></span>
-		  <svg viewBox="0 0 100 72" width="100" height="72">
-			<path d="M6 6 C 8 46, 44 58, 82 54"></path>
-			<polygon points="80,63 96,54 80,45"></polygon>
-		  </svg>
+	  <div class="corner">
+		<span class="credit">
+		  <div style="text-align-last:right;">Made by <b>eto</b></div>
+		  <div style="text-align-last:right;">for</div>
+		  Istituto Tecnico <b>"Carlo Alberto Dalla Chiesa"</b>
+		</span>
+
+		<div class="lang-wrap" id="lang-wrap">
+		  <div class="lang-arrow" aria-hidden="true">
+			<span class="lang-hint" data-i18n="lang_hint"></span>
+			<svg viewBox="0 0 100 72" width="100" height="72">
+			  <path d="M6 6 C 8 46, 44 58, 82 54"></path>
+			  <polygon points="80,63 96,54 80,45"></polygon>
+			</svg>
+		  </div>
+		  <button class="lang-btn" id="lang-btn" type="button">
+			<i class="fas fa-globe"></i>
+			<span id="lang-code">IT</span>
+		  </button>
 		</div>
-		<button class="lang-btn" id="lang-btn" type="button">
-		  <i class="fas fa-globe"></i>
-		  <span id="lang-code">IT</span>
-		</button>
 	  </div>
 	</section>
   </body>

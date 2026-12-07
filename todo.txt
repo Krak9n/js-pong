@@ -63,3 +63,8 @@ rules:
 - add some cool visuals
 - add a new form for commands: command = value
 - some new 2 - 3 commands
+
+- add an ai mode
+- add footer with my credentials
+- add a command to change enemies speed
+- command for reversing ball's direction

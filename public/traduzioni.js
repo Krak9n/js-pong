@@ -5,6 +5,8 @@ const translations = {
 		lang_hint: "translate",
 		title: "Retro Arcade",
 
+		nothing: "nothing to do",
+
 		question: "How would you like to play?",
 		mode_locally: "locally",
 		mode_ai: "ai-mode",
@@ -15,7 +17,7 @@ const translations = {
 			"each player has a terminal. player 1 opens it with <kbd>E</kbd>, player 2 with <kbd>1</kbd> on the numpad.",
 			"an open terminal freezes the game for 10 seconds. after that it recharges for 25 seconds.",
 			"close the terminal early with <kbd>Esc</kbd>.",
-			'general syntax: <command> = <value> or <command> <value>',
+			'general syntax: command = &lt;value&gt; or command &lt;value&gt;',
 			"type <kbd>help</kbd> to list all commands.",
 			"be careful with <kbd>sudo</kbd>.",
 		],
@@ -30,11 +32,19 @@ const translations = {
 		// has to be changed
 		cmd_help: "list all commands",
 		
+		usage_enemy_speed: "usage: enemy_speed <value> or enemy_speed = <value>",
+		cmd_enemy_speed: "change your enemy's speed.\n\tsyntax: enemy_speed <value> or enemy_speed = <value>",
+		enemy_speed_set: "enemy's speed is set to {n}",
+		
 		split_set: "{n} balls were spawned",
 		cmd_split: "spawn fake balls for a few seconds",
 
 		cmd_swap: "swap paddles",
+		swap_done: "paddles swapped",
 
+		cmd_reverse_ball: "reverse ball's trajectory.\n\tsyntax: reverse_ball <true or false> or reverse_ball = <true or false>", 
+		reverse_done: "ball's trajectory was inverted",
+		
 		usage_ball: "usage: ball <value> or ball = <value>",
 		ball_set: "ball's speed was changed to {n} px/s",
 		cmd_ball: "set the ball's speed for a few seconds.\n\tsyntax: ball <value> or ball = <value>",      
@@ -59,6 +69,8 @@ const translations = {
 		lang_hint: "traduci",
 		title: "Retro Arcade",
 
+		nothing: "niente da fare",
+
 		question: "Come vuoi giocare?",
 		mode_locally: "in locale",
 		mode_ai: "modalità ia",
@@ -69,7 +81,7 @@ const translations = {
 			"ogni giocatore ha un terminale. il giocatore 1 lo apre con <kbd>E</kbd>, il giocatore 2 con <kbd>1</kbd> sul tastierino numerico.",
 			"un terminale aperto ferma il gioco per 10 secondi. poi si ricarica per 25 secondi.",
 			"chiudi il terminale in anticipo con <kbd>Esc</kbd>.",
-			'sintassi generale: <comando> = <valore> oppure <comando> <valore>',
+			'sintassi generale: comando = &lt;valore&gt; oppure comando &lt;valore&gt;',
 			"scrivi <kbd>help</kbd> per vedere tutti i comandi.",
 			"fai attenzione a <kbd>sudo</kbd>."
 		],
@@ -83,10 +95,18 @@ const translations = {
 
 		cmd_help: "elenca tutti i comandi",
 
-		split_set: "{n} le palle create",
+		usage_enemy_speed: "uso: enemy_speed <valore> oppure enemy_speed = <valore>",
+		cmd_enemy_speed: "modifica la velocità del nemico. \n\tsintassi: enemy_speed <valore> o enemy_speed <valore>",
+        enemy_speed_set: "la velocità del nemico è impostata su {n}",
+		
+		split_set: "{n} palle create",
 		cmd_split: "crea palline finte per qualche secondo",
 
 		cmd_swap: "scambia le racchette",
+		swap_done: "racchete scambiate",
+
+		cmd_reverse_ball: "invertire la traiettoria della palla.\n\tsintassi: reverse_ball <true o false> o reverse_ball = <true o false>",
+		reverse_done: "la traiettoria della palla si è invertita",
 
 		usage_ball: "uso: ball <valore> oppure ball = <valore>",
 		ball_set: "la velocita di palla e' stata cambiata a {n} px/s",
