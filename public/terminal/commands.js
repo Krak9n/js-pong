@@ -10,59 +10,49 @@ const commands = {
 	speed: {
 		run(p, args, power = 1) {
 			const value = parse_args(args);
-			if (!value) { // just use a hashmap for lang values idk
-				print(p, t("usage_speed"));
-				return;
-			}
+			if (value === null) return print(p, t("usage_speed"));
+
 			const speed = clamp(value, 100, 1600);
-			console.log("speed:", speed);
 			add_effect("speed", p, 6 * power, speed);
 			print(p, t("speed_set", { n: Math.round(speed) })); // should be changed to italian? 
 		}
 	},
 	split: {
 		run(p, args, power = 1) {
-			const amount_of_decoys = parse_args(args);
-			spawn_decoys(amount_of_decoys * power);
+			const asked = parse_args(args);
+			const amount = clamp(Math.round(asked ?? 2) * power, 1, 16);
+			spawn_decoys(amount * power);
 			add_effect("split", 0, 6 * power);
-			print(p, t("split_set", { n: amount_of_decoys }));
+			print(p, t("split_set", { n: amount }));
 		}
 	},
 	ball: {
 		run(p, args, power = 1) {
 			const value = parse_args(args);
-			if (!value) {
-				print(p, t("usage_ball"));
-				return;
-			}
+			if (value === null) return print(p, t("usage_ball"));
 			
 			const speed = clamp(value, 100, 1600);
 			set_ball_speed(speed);
-			add_effect("ball", 0, 6 * power, speed);
+			//add_effect("ball", 0, 6 * power, speed); // should be probably just for one time usage and not like 6 seconds idk
 			print(p, t("ball_set", { n: Math.round(speed)}));
 		}
 	}, 
 	enemy_speed: {
 		run (p, args, power = 1) {
 			value = parse_args(args);
-			if (!value) {
-				print(p, t("usage_enemy_speed"));
-				return;
-			}
+			if (value === null) return print(p, t("usage_enemy_speed"));
+
+			const speed = clamp(value, 100, 1600);
 			target = p === 1 ? 2 : 1; 
-			console.log(p, target);
-			add_effect("enemy_speed", target, 6 * power, value);
-			print(p, t("enemy_speed_set", { n: Math.round(value) }));
+			add_effect("enemy_speed", target, 6 * power, speed);
+			print(p, t("enemy_speed_set", { n: Math.round(speed) }));
 		}
 	},
 	reverse_ball: {
 		run(p, args) {
-			//console.log(args);
-			if (parse_args(args)) {
-				ball.velocity_x *= -1;
-				ball.velocity_y *= -1;
-			}
-			else print(p, t("nothing"));
+			if (parse_args(args) !== true) return print(p, t("nothing"));
+			ball.velocity_x *= -1;
+			ball.velocity_y *= -1;
 			print(p, t("reverse_done"));
 		}
 	},
@@ -72,7 +62,6 @@ const commands = {
 			[a.side, b.side] = [b.side, a.side];
 			[a.x, b.x] = [b.x, a.x];
 			what_is_the_terminal_side();
-			console.log(players.map(p => p.id + ":" + p.side));
 			print(p, t("swap_done"));
 		}
 	},
@@ -89,20 +78,20 @@ const commands = {
 			print(p, "[sudo] ok");
 			run_command(p, args.join(" "), 2);
 		}
-	}
+	},
 };
 const effects = [];
 const decoys = [];
 
 function parse_args(args) {
 	const raw = args.find(a => a != "=");
-	if (raw === ("true" || "false")) return raw;
+	if (raw === "true") return true;
+	if (raw === "false") return false;
 	const value = parseFloat(raw);
 	return Number.isNaN(value) ? null : value;
 }
 
 function print(player, text) {
-	console.log(player);
 	const out = terminal_el(player).querySelector(".term-output");
 	const line = document.createElement("div");
 	line.textContent = text;

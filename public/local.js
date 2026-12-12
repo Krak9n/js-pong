@@ -5,47 +5,17 @@
 // - movement
 
 // do own frame_update for both classes and depending on what was created loop
-class Local {
-	constructor() {
-		
-	}
-	frame_update(now) {
-		requestAnimationFrame(frame_update);
-		// recalculate for each new frame // dont touch it
-		const dt = prev_time === null ? 0 : Math.min((now - prev_time) / 1000, MAX_FRAME_DT);
-		prev_time = now;
+// local.js
+"use strict";
+// creates just two players and thats it
+// in our case it would be kinda better
+class LocalGame extends Game {
+	static id = "locally";
 
-		tick_cooldowns(dt);
-
-		if (terminal_triggered !== null) {
-			countdown = null;
-			terminal_triggered.left -= dt;
-			if (terminal_triggered.left <= 0) close_terminal();
-		}
-		else if (winner !== null) 
-		else if (countdown !== null) { // armagedon begins
-			countdown -= dt; 
-			if (countdown <= 0) countdown = null;
-		}
-		else {
-			tick_effects(dt);
-			const steps = Math.max(1, Math.ceil(dt / MAX_SUBSTEP));
-			const h = dt / steps;
-			for (let i = 0; i < steps; ++i) {
-				update_the_state(h);
-				update_trail(h);
-				if (countdown !== null || winner !== null) break;
-			}
-			update_decoys(dt);
-		}
-		this.draw_frame(now);
-	}
-	draw_frame(now) {
-		clear_board();
-		draw_context();
-		if (terminal_triggered !== null)  start_terminal_overlay(); 
-		else if (winner !== null)         print_the_winner();
-		else if (countdown !== null)      draw_countdown();
-		draw_fps(now);
+	create_players() {
+		return [
+			make_player(1, "left",  keyboard(["w", "W"], ["s", "S"]),          "KeyE"),
+			make_player(2, "right", keyboard(["ArrowUp"], ["ArrowDown"]),      "Numpad1"),
+		];
 	}
 }

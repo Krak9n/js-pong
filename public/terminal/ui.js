@@ -1,4 +1,4 @@
-const TIME_TO_USE_THE_TERMINAL = 10;
+const TIME_TO_USE_THE_TERMINAL = 20;
 const TERMINAL_TIME_PER_PLAYER = 25;
 const t_per_player = { 1: 0, 2: 0 };
 let terminal_triggered = null;

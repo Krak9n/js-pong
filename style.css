@@ -319,15 +319,6 @@ body {
 .buttons    { grid-area: btns; justify-self: start; }
 div.volume  { grid-area: vol; justify-self: end; }
 
-.music-player .header .header_text,
-.music-player .header h2 {
-	margin: 0;
-	font-size: 1.2rem;
-	text-transform: uppercase;
-	letter-spacing: 0.15rem;
-	color: var(--pink);
-}
-
 .header {
 	grid-area: head;
 	font-size: 1.2rem;
@@ -597,7 +588,7 @@ input[type="range"]:focus-visible {
 		column-gap: 0.75rem;
 	}
 	.box       { grid-column: 1; }
-	.lang-wrap { grid-column: 2; }
+	.corner { grid-column: 2; }
 }
 
 @media (max-width: 640px) {
@@ -644,6 +635,16 @@ body::after {
 	transition: opacity 0.4s steps(4);        
 }
 
+
 body.focus::after {
 	opacity: 1;
 }
+.rules li.rules-head {
+	padding-left: 0;
+	margin-top: 0.4rem;
+	color: var(--pink);
+	text-transform: uppercase;
+}
+.rules li.rules-head::before { content: none; }
+
+.screen[data-mode="ai-mode"] #terminal-right { visibility: hidden; }

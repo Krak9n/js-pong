@@ -68,3 +68,25 @@ rules:
 - add footer with my credentials
 - add a command to change enemies speed
 - command for reversing ball's direction
+
+---
+AI-mode and just refactorization
+- rewrite rules: general, local, ai-mode section
+- have shared objects for both ai-mode and local for two players
+- have two classes: local and ai
+general / shared stuff:
+- general menu key-listener
+- initialize classes based on the choice
+
+local class:
+- in constructor do static builder
+- just move there frame update from 
+- generally speaking this should be just the classes with all old code which was transformed for this particular thing
+
+ai class:
+- listen only to W-S keys, and E
+- create just one terminal on the left side
+- later will add a proper function for a second paddle movements which will depend on ball's trajectory
+- winner printing function will be changed to between, AI and Player
+- same for scores
+- commands remain the same
